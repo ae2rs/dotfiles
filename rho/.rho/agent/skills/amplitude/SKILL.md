@@ -14,7 +14,7 @@ Use the BigQuery export instead only for joins on raw rows, such as per-`device_
 
 ## Projects
 
-Pass `projectId` as a string.
+Pass `projectId` as a string. Left out, it defaults to Apps + Server + Web - PROD (`100011547`), which holds client, server and web events. The answer's `project:` line says which project ran.
 
 | Project | id |
 | ------- | -- |
@@ -36,7 +36,7 @@ Do not read the full `query_amplitude_data` schema first. It is about 1,000 line
 
 ## Examples
 
-Every call is `amplitude-eu/query_amplitude_data` with `projectId`, a short `rationale` and one `chart`. All three were checked against Bump PROD.
+Every call is `amplitude-eu/query_amplitude_data` with a short `rationale` and one `chart`, plus `projectId` when the question is about one app. All three were checked against Bump PROD and Apps + Server + Web - PROD.
 
 Daily active users:
 
@@ -71,11 +71,11 @@ Retention of new users:
 
 ## Pitfalls
 
-- The chart type goes in `kind`, not `type`. `measured_as` is an object for segmentation (`{"as": "event_totals"}`) but a plain string for retention.
-- `start_event`, `return_events` and funnel `steps` are objects with `event`, never bare strings.
+- rho repairs `type` written for `kind`, bare event names, and `measured_as` in another kind's shape. Other shape errors still come back from Amplitude.
 - `_active` means any active event and `_new` means new users.
+- rho turns each answer into one table: a row per line, cells split by ` | `. A segmentation answer has a row per date, a column per series, then an `overall` row (and `average` for `pct_dau`). Fractions are cut to four decimals.
 - Funnels return one row per day per group. Pass `"timeSeriesLimit": 0` beside `chart` to get only the totals.
-- For unique users over a range, read `overallSeries`. Summing `timeSeries` counts a user once per day.
+- For unique users over a range, read the `overall` row. Summing the date rows counts a user once per day. For `pct_dau`, read `average`, not `overall`.
 - `where` operators: `is`, `is not`, `contains`, `greater`, `less`, `has prefix`, `glob match`. For "has a value" use `is not` with `["(none)"]`.
 - Amplitude counts per user, and BigQuery reports like the true-user rate count per device, so their figures differ a little. Say which one you used.
 - A compile error names the field to fix. Fix that field only and retry.
