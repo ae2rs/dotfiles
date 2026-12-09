@@ -235,7 +235,7 @@ name = "Lucass-MacBook-Pro.local"
 
 # Each repository's cap; a writer subagent on a branch takes one.
 [worktrees]
-slots = 5
+slots = 8
 
 [memory]
 engram_url = "https://agora.factory.onl"
