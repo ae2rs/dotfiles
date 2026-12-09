@@ -84,6 +84,9 @@ enabled_tools = [
   "get_amp_user_data",
 ]
 
+[mcp.servers.notion]                 # registers itself; sign in with `rho mcp login notion`
+url = "https://mcp.notion.com/mcp"
+
 # Services rho reads through the machine's own CLIs; profiles offer them through `resources`.
 [actions]
 enabled = true
