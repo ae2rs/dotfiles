@@ -73,6 +73,7 @@ proxy = "http://127.0.0.1:1056"     # only reachable through the home tailnet
 
 [mcp.servers.amplitude-eu]           # the amo org lives in Amplitude's EU region
 url = "https://mcp.eu.amplitude.com/mcp"
+defaults = { projectId = "100011547" } # Apps + Server + Web - PROD: client, server and web events
 enabled_tools = [
   "get_amplitude_context",
   "query_amplitude_data",
