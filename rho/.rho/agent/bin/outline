@@ -1,0 +1,15 @@
+#!/bin/sh
+# outline FILE...: the items a Rust or Python file defines, with line numbers.
+case "$1" in
+  ""|-h|--help)
+    echo "usage: outline FILE...   items a Rust or Python file defines, with line numbers and indentation"
+    exit 0 ;;
+esac
+for file in "$@"; do
+  [ $# -gt 1 ] && echo "== $file"
+  case "$file" in
+    *.py) pattern='^\s*(async\s+)?(def|class)\s+\w+' ;;
+    *) pattern='^\s*(pub(\([^)]*\))?\s+)?((async|const|unsafe)\s+)*(fn|struct|enum|trait|type|const|static|mod|impl|macro_rules!)\b' ;;
+  esac
+  rg --line-number --no-heading --color never -e "$pattern" "$file" | sed -E 's/\s*\{\s*$//'
+done
