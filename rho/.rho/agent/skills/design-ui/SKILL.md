@@ -106,17 +106,22 @@ App layout defaults, unless `DESIGN.md` says otherwise:
 
 ### Prototype
 
-1. `cp` `template.html` to the destination: `prototypes/<screen>.html` in a repo, else the
-   working directory.
+In plan mode the prototype is part of the plan, so the user reviews it like the rest:
+`plan://designs/<screen>.html`. Outside plan mode, `prototypes/<screen>.html` in a repo, else
+the working directory.
+
+1. `read` `template.html` and `write` it to the destination.
 2. Read it through the end of `<style>`.
 3. Set the `:root` tokens from `DESIGN.md`. Change font stacks only if it names fonts.
 4. Replace the brand, the nav and everything inside `<main>` with the planned screen, composed
    from the seed's classes. Delete EXAMPLE markup you don't use; keep the CSS.
-5. When a component is missing, add a class to the stylesheet built from tokens. No inline
+5. Mark each region the user may comment on with `data-region="<name>"`: the header, each
+   panel, the table, the form. Comments clicked in the browser land on the nearest region.
+6. When a component is missing, add a class to the stylesheet built from tokens. No inline
    styles, no new colours, no new font sizes.
-6. Show the non-default states in the same file: as extra sections below the main view, or a
+7. Show the non-default states in the same file: as extra sections below the main view, or a
    small state switcher in the topbar labelled "Prototype state".
-7. Several screens: one file each, sharing identical tokens, linked from the nav.
+8. Several screens: one file each, sharing identical tokens, linked from the nav.
 
 ### In app
 
@@ -132,7 +137,8 @@ App layout defaults, unless `DESIGN.md` says otherwise:
 ## 3. Check
 
 Go through `checklist.md` top to bottom and fix every P0 failure. For a prototype, run
-`check.mjs` on the file; in app, run it on the dev server URL when one is running. Grep for raw
+`check.mjs` on the file; one in the plan has no path of its own, so `write` a copy to
+`/tmp/<screen>.html` first. In app, run it on the dev server URL when one is running. Grep for raw
 colours outside the token block. Then do the anti-slop spot-check.
 
 ## 4. Critique
@@ -178,7 +184,15 @@ nothing unless asked.
 
 ## 5. Hand off
 
-- Prototype: the path and `open <path>`. In app: the route or dev server URL.
+- Prototype in the plan: the user opens the plan review (`ctrl+alt+p`), selects the design and
+  presses `o` to see it in the browser, where they click elements to comment. Say so.
+- Prototype elsewhere: the path and `open <path>`. In app: the route or dev server URL.
 - One short summary: what is on the screen, which states are shown, P1 items skipped and why,
   the five scores on one line.
 - Never paste the HTML into chat.
+
+## 6. Revise
+
+Comments come back as one request naming the design and each element: its region or CSS path,
+and the start of its text. Change only those elements, with `edit`, never a rewrite of the
+file. Each turn saves a revision; the user compares it with the last in the review (`v`).
