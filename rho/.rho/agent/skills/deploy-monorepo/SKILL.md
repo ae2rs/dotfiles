@@ -27,7 +27,7 @@ All in `/Users/lucas/.rho/agent/skills/deploy-monorepo/scripts/`. They are read-
 
 - `wait-pr-ci.sh`: waits for a pinned PR SHA to go green, late external checks included, and re-checks mergeability.
 - `watch-backend-release.sh`: finds the release run that contains a merge commit and prints its image hash.
-- `watch-infrastructure-deploy.sh`: watches the infrastructure `Pulumi` run for a merge SHA and checks `Pulumi up`.
+- `watch-infrastructure-deploy.sh`: finds the infrastructure `Pulumi` run that contains a merge commit, follows a newer one when it is cancelled, and checks `Pulumi up`.
 - `watch-api-rollouts.py`: watches Kubernetes rollouts and a stability window.
 
 Merges and infrastructure edits stay unscripted on purpose, so their safety decisions stay explicit.
@@ -265,13 +265,17 @@ In parallel with the monitor, as a second `bash` call:
   "$infrastructure_merge_sha"
 ```
 
-It pins the `Pulumi` push run whose head is the merge SHA, using the Actions API because `gh run list` can miss fresh runs. It requires `Reject stale runs`, `Deployment` and `Pulumi up` to succeed.
+It watches the oldest uncancelled `Pulumi` push run on main whose head contains the merge SHA, using the Actions API because `gh run list` can miss fresh runs. It requires `Reject stale runs`, `Deployment` and `Pulumi up` to succeed. Its JSON gives `headSha` and `exact`.
 
-If `Reject stale runs` rejects it, find the newer successful main run carrying the same version, check the hash is still on main, and watch that one instead. Never rerun or bypass a failed deployment without the user's approval.
+- **Cancelled runs are normal.** A merge right after ours cancels our run, and the newer run deploys both. The script then follows the newer run and prints `Watching run <id> at <head>`. When `exact` is false, tell the user which run deployed the change.
+- **Stale runs:** if `Reject stale runs` rejects it, find the newer successful main run carrying the same version, check the hash is still on main, and watch that one instead.
+- **Someone else's failure:** a run can fail on another team's broken workload while ours still rolls out. Read the failed `Pulumi up` log. When the failing resource is not ours, keep the monitor running and ask the user whether to judge the deploy by the monitor and go on. Report the failure as unrelated, and add the bump message's reaction only once a Pulumi run containing our change passes.
 
-Give the user one status line and end the turn. Each run's exit notice brings you back; read its output from `run://<id>`. When the infrastructure run exits 0, mark the bump message done right away (section 8.6), without waiting for the monitor. The deployment is done when both have exited. A non-zero exit from either is a failed or interrupted deployment.
+Never rerun or bypass a failed deployment without the user's approval.
 
-If the infrastructure run fails, stop the monitor with the `kill -- -<pid>` its result named, and report.
+Give the user one status line and end the turn. Each run's exit notice brings you back; read its output from `run://<id>`. When the infrastructure run exits 0, mark the bump message done right away (section 8.6), without waiting for the monitor. The deployment is done when both have exited.
+
+If the infrastructure run fails on one of our resources, stop the monitor with the `kill -- -<pid>` its result named, and report.
 
 To show why a GitHub run failed, run `gh run view <run> -R <owner>/<repo> --log-failed`: each failed job's log. `gh run view <run> -R <owner>/<repo>` lists its jobs and where each failed. Reruns still need the user's approval.
 
