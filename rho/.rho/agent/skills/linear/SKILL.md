@@ -1,36 +1,35 @@
 ---
 name: linear
-description: Read and write Linear tickets for the amoco workspace through rho's linear:// resource. Covers viewing issues, creating issues and sub-issues, and updating or commenting on them, following the Core/Backend (CBE) team conventions. Work-only — applies solely to the wesprint-io/monorepo and wesprint-io/infrastructure repos and their worktrees.
-compatibility: Requires the `linear` CLI (v2.x) on PATH and logged in to the `amoco` workspace (`linear auth whoami` prints lucasdc@amo.co); linear:// runs through its login. The profile must list `resources = ["linear"]`.
+description: Read and write Linear tickets for the amoco workspace with the `linear` CLI. Covers viewing issues, creating issues and sub-issues, and updating or commenting on them, following the Core/Backend (CBE) team conventions. Work-only — applies solely to the wesprint-io/monorepo and wesprint-io/infrastructure repos and their worktrees.
+compatibility: Requires the `linear` CLI (v2.x) on PATH and logged in to the `amoco` workspace (`linear auth whoami` prints lucasdc@amo.co).
 ---
 
 # Linear tickets (amoco workspace)
 
 Linear is work-only. Only the `monorepo` and `infrastructure` profiles declare this
-skill and mount `linear://`, so neither appears elsewhere.
+skill.
 
-Work through `linear://` with the ordinary tools, not the `linear` CLI. No JSON, no
-`jq`, no description files, no `--help`.
+Use the `linear` CLI from `bash`. Every command below is spelled out, so do not run
+`--help`. Read its plain output; do not pipe `-j` into `jq` or Python.
 
 ## Requests
 
 When invoked as `/skill:linear <request>`, act on it with the conventions below:
 
-- **Ticket IDs** (e.g. `CBE-3052`): `read linear://CBE-3052` for each and give a short
-  summary. Read sub-issues when they matter.
+- **Ticket IDs** (e.g. `CBE-3052`): `linear issue view CBE-3052 --no-pager` for each,
+  and give a short summary. Read sub-issues when they matter.
 - **Create:** draft the title(s) with the naming convention (read the parent first for
-  sub-issues), show the plan, and write `linear://new` once the user confirms.
-- **Update or comment:** `edit` the issue, or write its `comment` target. The receipt
-  says what changed.
-- **Nothing asked:** `read linear://` (your open issues), summarise, and ask what to do.
+  sub-issues), show the plan, and create once the user confirms.
+- **Update or comment:** see below, then view the issue again to check it.
+- **Nothing asked:** `linear issue mine --no-pager`, summarise, and ask what to do.
 
-Echo back the resulting issue IDs and URLs.
+Echo back the resulting issue IDs and URLs (`linear issue url <ID>`).
 
 ## Conventions
 
-- **Team:** Core/Backend, key `CBE`. Always set `team:` on a new issue: `CBE` unless the
-  user names another team (`APPS`, `IOS`, `SRE`, …).
-- **Assignee:** yourself by default, `assignee: me`. Assign someone else only when the
+- **Team:** Core/Backend, key `CBE`. Always pass `--team` on a new issue: `CBE` unless
+  the user names another team (`APPS`, `IOS`, `SRE`, …).
+- **Assignee:** yourself by default, `-a self`. Assign someone else only when the
   user says so.
 - **Title naming — pipe-separated hierarchy.** Each level appends ` | <detail>` to its
   parent's title, so a title reads as a breadcrumb. From `CBE-3052`:
@@ -42,92 +41,61 @@ Echo back the resulting issue IDs and URLs.
   Cross-team children keep the epic prefix but live under their own team (e.g.
   `APPS-3627: Reengagement | Friendship Created Live Activity`).
 
-## The issue document
+## Reading
 
-`read linear://cbe-3052` (any case) gives front matter, then the description:
-
-```
----
-title: Reengagement SMS V2 | Targeting
-team: CBE
-state: In Progress
-assignee: lucasdc
-priority: High
-project:
-labels: Growth
-parent: CBE-3052
-due:
-blocks:
-blocked-by:
-related: CBE-3061
-links:
-  - https://github.com/wesprint-io/monorepo/pull/123 PR 123
-# read-only
-url: https://linear.app/amoco/issue/CBE-3060
-children:
-  - CBE-3070 (Todo) Reengagement SMS V2 | Targeting | Cohorts
-comments: 2, read linear://CBE-3060/comments
----
-Description in markdown.
-```
-
-- `edit` it like a file. Only what changed is sent.
-- `write` a partial document: a key left out stays as it is, and an empty value clears it.
-- State, label, user and project names match in any case. A wrong one fails and lists
-  the valid ones, so read the error rather than guessing again.
-- `priority` is None, Urgent, High, Medium or Low. `due` is `YYYY-MM-DD`.
-- `blocks`, `blocked-by` and `related` are comma-separated IDs. Removing one deletes
-  that relation.
-- `links` can only be added, one `  - <url> [title]` line each.
-- Linear normalises markdown. When it rewrites a description, the receipt says so:
-  read the issue again before the next edit.
+- `linear issue view <ID> --no-pager`: title, state, assignee, labels, parent, children,
+  description and comments. Add `--no-comments` when the thread does not matter.
+- `linear issue comment list <ID>`: the thread, with each comment's id.
+- `linear issue relation list <ID>`: what it blocks, is blocked by, or relates to.
+- `linear issue mine --no-pager`: your unstarted issues; `--all-states` for every state.
+- `linear issue query --team CBE -s started --assignee <user> -l Growth --search sms
+  --limit 100 --no-pager`: other issues. `-s` and `-l` repeat; `-U` is unassigned.
+- `linear issue id`: the issue of the current git branch.
 
 ## Creating tickets
 
-Write a document to `linear://new`. `team` and `title` are required. The receipt gives
-the new ID and URL.
+Write the description to a scratch file with `write` first: markdown passed on the
+command line breaks on quotes and newlines.
 
 ```
----
-team: CBE
-title: Reengagement SMS V2 | <new detail>
-assignee: me
-parent: CBE-3052
-priority: Medium
----
-Why and what, in markdown.
+linear issue create --no-interactive --team CBE -a self \
+  -t 'Reengagement SMS V2 | <new detail>' --parent CBE-3052 -p 3 \
+  --description-file /tmp/cbe-desc.md
 ```
 
-The project is not copied from the parent. Set `project:` when it should have one.
-For a batch of sub-tickets, write `linear://new` once per ticket, each title carrying
-the shared prefix.
+- It prints the new ID and URL.
+- `--team` and `-t` are required. `-p` is 1 (urgent) to 4 (low).
+- `-s`, `-l` (repeats), `--project` and `--due-date YYYY-MM-DD` set the rest.
+- The project is not copied from the parent. Set `--project` when it should have one.
+- For a batch of sub-tickets, create one per ticket, each title carrying the shared prefix.
 
-## Reading and listing
+## Updating
 
-- `read linear://CBE-3052/comments` — the thread, oldest first, each comment numbered `#i`,
-  replies under their comment.
-- `read linear://CBE-3052/comments/2` — comment #2's body. `edit` it, or `write` a new
-  body, to change it. An empty body is refused: deleting stays in the CLI.
-- `write linear://CBE-3052/comment` — post a comment, in markdown.
-- `read linear://` — your open issues, 50 at most.
-- `read linear://?team=CBE&state=started&assignee=*&label=Growth&search=sms&limit=100`
-  — others. `assignee` takes `*` (anyone), `none`, `me` or a name. `state` takes
-  `open`, `all`, a type (`triage`, `backlog`, `unstarted`, `started`, `completed`,
-  `canceled`) or a state name. `label` repeats.
+- `linear issue update <ID>` takes the same flags as `create`: `-t`, `-s` (a state name
+  or type), `-a`, `-p`, `-l`, `--project`, `--parent`, `--due-date`.
+- To change the description, view it, `write` the whole new text to a scratch file, then
+  `linear issue update <ID> --description-file <path>`.
+- A wrong state, label, user or project name fails and names the valid ones: read the
+  error rather than guessing again.
+- Relations: `linear issue relation add <ID> blocks|blocked-by|related|duplicate <OTHER>`,
+  and `relation delete` with the same arguments.
+- Links: `linear issue link <ID> <url>`.
 
-## Still the CLI
+## Comments
 
-Only for what `linear://` cannot do:
+- `linear issue comment add <ID> --body-file <path>` posts one; `-p <comment-id>` replies.
+- `linear issue comment update <comment-id> --body-file <path>` replaces one's body.
+- `linear issue comment delete <comment-id>`: confirm with the user first.
 
-- `linear issue delete <ID>` — destructive; confirm with the user first.
-- Deleting a comment: `linear api` with the `commentDelete` mutation on stdin; confirm
-  first.
-- `linear issue start <ID>` — move it to started and create the git branch.
-- `linear issue id` — the issue of the current git branch.
-- Documents, cycles, initiatives and history: `linear api` with a GraphQL query on stdin.
+## Other
+
+- `linear issue delete <ID>`: destructive; confirm with the user first.
+- `linear issue start <ID>`: move it to started and create the git branch.
+- Documents, cycles, initiatives and history: `linear api`, with a GraphQL query on
+  stdin and `--variables-json`; it prints JSON and exits 1 on errors.
 
 ## Pitfalls
 
-- Never create without `team:`; there is no default team.
+- Never create without `--team`; the CLI's default team may not be the right one.
 - Don't invent a title prefix: read the parent and reuse its exact title.
 - Confirm before creating several tickets or deleting anything.
