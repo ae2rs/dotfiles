@@ -87,20 +87,7 @@ enabled_tools = [
 [mcp.servers.notion]                 # registers itself; sign in with `rho mcp login notion`
 url = "https://mcp.notion.com/mcp"
 
-# Services rho reads through the machine's own CLIs; profiles offer them through `resources`.
-[actions]
-enabled = true
-
-[sentry]
-org = "amoamoamo"
-
-[k8s.contexts.home]
-kubeconfig = "~/.kube/little-boy.yaml"
-context = "little-boy"
-
-[k8s.contexts.gke]
-context = "gke_applications-5h1pm3n7_us-central1-b_us1b-applications"
-
+# Sources for `rho query`; profiles offer it through `resources = ["query"]`.
 # Home Prometheus, Loki and Tempo through Grafana's datasource proxy, signed in by hctl through
 # neti; hctl reaches home through the home tailnet's proxy.
 [query.sources.home]
@@ -145,7 +132,7 @@ suggest = [
 
 [profiles.infrastructure]
 skills = ["skills/linear"]
-resources = ["linear", "actions", "k8s", "query"]
+resources = ["query"]
 
 [profiles.monorepo]
 instructions = ["profiles/monorepo.md"]
@@ -158,7 +145,7 @@ skills = [
   "skills/amplitude",
 ]
 snippets = ["snippets/monorepo"]
-resources = ["linear", "actions", "sentry", "k8s", "query"]
+resources = ["query"]
 cleanup = "cleanup-monorepo"
 suggest = [
   "A Bazel monorepo: Rust under rs/ (engine, mobile, platform, proto, geodata), a TypeScript web app under web/, iosapp/ and android/.",
@@ -182,7 +169,7 @@ suggest = [
 # reason = "merges a pull request into main"
 
 [profiles.home]
-resources = ["actions", "k8s", "query"]
+resources = ["query"]
 
 [profiles.neo]
 instructions = ["profiles/neo.md"]
