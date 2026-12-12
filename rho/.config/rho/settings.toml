@@ -219,6 +219,7 @@ profile = "dotfiles"
 
 [server]
 upstream = "wss://agora.factory.onl"
+proxy = "http://127.0.0.1:1056"     # the home tailnet; agora's public address fails from inside the house
 
 # The hostname changes with the network: Tailscale's home tailnet turns it into a ts.net name.
 [machine]
