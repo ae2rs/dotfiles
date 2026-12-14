@@ -109,7 +109,7 @@ the shared prefix.
 - `read linear://CBE-3052/comments/2` — comment #2's body. `edit` it, or `write` a new
   body, to change it. An empty body is refused: deleting stays in the CLI.
 - `write linear://CBE-3052/comment` — post a comment, in markdown.
-- `read linear://` — your open issues, 50 at most.
+- `ls linear://` or `read linear://` — your open issues, 50 at most.
 - `read linear://?team=CBE&state=started&assignee=*&label=Growth&search=sms&limit=100`
   — others. `assignee` takes `*` (anyone), `none`, `me` or a name. `state` takes
   `open`, `all`, a type (`triage`, `backlog`, `unstarted`, `started`, `completed`,

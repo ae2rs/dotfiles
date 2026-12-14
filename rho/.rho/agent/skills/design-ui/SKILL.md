@@ -126,7 +126,7 @@ the working directory.
 ### In app
 
 1. Find the app's primitives — tokens, Button, Input, Table, Dialog, layout components — with
-   `rg`, and read how they are used.
+   `grep`, and read how they are used.
 2. Map `DESIGN.md` onto the existing token system. Where they disagree, change token values in
    their one home, not per component. Never add a parallel token set or a second component
    library.

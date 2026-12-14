@@ -19,7 +19,7 @@ Two entry points:
 - **Never mutate the cluster.** No restart, scale, delete, patch, rollback or context switch unless the user asks for it separately.
 - Run commands non-interactively, with explicit repository and PR numbers. Never rely on a current-branch default.
 - Do not use stacked-PR tooling, merge stack PRs beyond the ones the user chose, or update other PRs.
-- **Never block on a long wait.** Start each wait or watch script with `bash` in the background, give the user one status line, and end the turn. Its exit notice resumes the deploy, and the user can talk to you meanwhile. Do not wait on it, and do not prefix it with `sleep`.
+- **Never block on a long wait.** Start each wait or watch script with `bash` in the background, give the user one status line, and end the turn. Its exit notice resumes the deploy, and the user can talk to you meanwhile. Do not call `run` `wait` on it, and do not prefix it with `sleep`.
 
 ## Scripts
 
@@ -275,7 +275,7 @@ Never rerun or bypass a failed deployment without the user's approval.
 
 Give the user one status line and end the turn. Each run's exit notice brings you back; read its output from `run://<id>`. When the infrastructure run exits 0, mark the bump message done right away (section 8.6), without waiting for the monitor. The deployment is done when both have exited.
 
-If the infrastructure run fails on one of our resources, stop the monitor with the `kill -- -<pid>` its result named, and report.
+If the infrastructure run fails on one of our resources, stop the monitor with `run` `cancel` and report.
 
 To show why a GitHub run failed, read `actions://<owner>/<repo>/<run>/logs`: each failed job's log up to its first error. `actions://<owner>/<repo>/<run>` lists its jobs and where each failed. Reruns still need the user's approval.
 
