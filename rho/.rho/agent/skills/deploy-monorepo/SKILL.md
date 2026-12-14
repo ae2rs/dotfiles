@@ -277,7 +277,7 @@ Give the user one status line and end the turn. Each run's exit notice brings yo
 
 If the infrastructure run fails on one of our resources, stop the monitor with the `kill -- -<pid>` its result named, and report.
 
-To show why a GitHub run failed, run `gh run view <run> -R <owner>/<repo> --log-failed`: each failed job's log. `gh run view <run> -R <owner>/<repo>` lists its jobs and where each failed. Reruns still need the user's approval.
+To show why a GitHub run failed, read `actions://<owner>/<repo>/<run>/logs`: each failed job's log up to its first error. `actions://<owner>/<repo>/<run>` lists its jobs and where each failed. Reruns still need the user's approval.
 
 ### 8.4 Judge restarts
 
