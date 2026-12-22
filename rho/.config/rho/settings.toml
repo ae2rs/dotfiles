@@ -131,7 +131,7 @@ command = ["zsh", "-c", "source ~/.config/zsh/zshrc.d/50-aliases.zsh; pg users \
 [profiles.base]
 append_system_prompt = ["APPEND_SYSTEM.md", "RESPONSE_STYLE.md"]
 instructions = ["AGENTS.md"]
-skills = ["skills/adhd", "skills/design-ui", "skills/eddy-malou", "skills/google-rust-style"]
+skills = ["skills/adhd", "skills/design-ui", "skills/google-rust-style"]
 snippets = ["snippets"]
 cleanup = "cleanup"
 suggest = ["Requests name the file, crate or command they touch."]
