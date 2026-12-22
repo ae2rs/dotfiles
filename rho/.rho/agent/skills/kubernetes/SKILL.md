@@ -1,21 +1,22 @@
 ---
 name: kubernetes
-description: Look into Kubernetes clusters with kubectl — workloads, an object's YAML, logs and events — read-only and without secrets. Use when a task needs to see what runs in a cluster or why a pod fails. The profile's instructions name which cluster belongs to the project.
+description: Work with Kubernetes clusters through kubectl — workloads, an object's YAML, logs and events — without reading secrets, and read-only unless the profile allows writes. Use when a task needs to see what runs in a cluster, why a pod fails, or to change what runs where that is allowed. The profile's instructions name which cluster belongs to the project.
 compatibility: Requires `kubectl` on PATH. The GKE context also needs `gke-gcloud-auth-plugin` and a gcloud login.
 ---
 
-# Kubernetes, read-only
+# Kubernetes
 
-The profile's instructions name the cluster: its `--context`, and its
-`--kubeconfig` when it is not `~/.kube/config`.
+The profile's instructions name the cluster: its `--context`, its
+`--kubeconfig` when it is not `~/.kube/config`, and whether you may write to it.
 
 ## Rules
 
 - Pass `--context` (and `--kubeconfig` when named) on every command. The current
   context is often a local dev cluster, so never rely on it.
-- Read only: `get`, `describe`, `logs`, `events`, `top`. Anything that changes or
-  attaches (`apply`, `delete`, `edit`, `scale`, `rollout restart`, `exec`,
-  `port-forward`, `cp`) needs the user's explicit go-ahead first.
+- Read only by default: `get`, `describe`, `logs`, `events`, `top`. Anything that
+  changes or attaches (`apply`, `delete`, `edit`, `scale`, `rollout restart`,
+  `exec`, `port-forward`, `cp`) needs the user's explicit go-ahead first, unless
+  the profile says the cluster is read/write.
 - Never read secrets: no `get secret`, no `-o yaml` on a Secret, no
   `describe secret`, no printing environment values that come from one.
 
