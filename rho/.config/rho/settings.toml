@@ -28,15 +28,15 @@ enabled = false
 wezterm = true
 
 [model]
-default = "rho-claude/claude-opus-5-5"
+default = "rho-claude/claude-opus-5-6"
 enabled = [
-  "rho-claude/claude-opus-5-5",
+  "rho-claude/claude-opus-5-6",
   "prism/local/qwen3.8-flash-next-iq3_s",
 ]
 thinking = "high"
 
 [model.thinking_levels]
-"rho-claude/claude-opus-5-5" = "high"
+"rho-claude/claude-opus-5-6" = "high"
 
 [providers.prism]                    # the household's model, through neti; see ~/perso/home/prism/README.md
 api = "openai-completions"
