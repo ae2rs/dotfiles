@@ -1,0 +1,4 @@
+#!/bin/sh
+# Gives ssh maia's password from sops, as SSH_ASKPASS for maia-tunnel (zshrc.d/50-aliases.zsh).
+export SOPS_AGE_KEY_FILE="$HOME/.config/age/keys.txt"
+exec /opt/homebrew/bin/sops -d --extract '["MAIA_PASSWORD"]' "$HOME/.config/zsh/secrets/maia.yaml"

@@ -402,3 +402,13 @@ alias ipcp='ipconfig getifaddr en0 | tr -d "\n" | pbcopy'
 
 # The home tailnet's own tailscaled (launchd onl.factory.tailscale-home); Tailscale.app stays on amo.co.
 alias tailscale-home='/opt/homebrew/opt/tailscale/bin/tailscale --socket="$HOME/.local/state/tailscale-home/tailscaled.sock"'
+
+# (Re)start the background tunnel behind rho's maia provider: macOS blocks rho from the LAN, but not
+# Apple's ssh. The password comes from sops; rho's key is MAIA_GPU_KEY in secrets/env.yaml.
+maia-tunnel() {
+    pkill -f '^/usr/bin/ssh .*18080:127.0.0.1:8080'
+    SSH_ASKPASS="$HOME/.local/bin/maia-askpass" SSH_ASKPASS_REQUIRE=force \
+        /usr/bin/ssh -F /dev/null -fN -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1 \
+        -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 \
+        -L 127.0.0.1:18080:127.0.0.1:8080 maia@10.1.59.128
+}
