@@ -32,6 +32,7 @@ default = "rho-claude/claude-opus-5-6"
 enabled = [
   "rho-claude/claude-opus-5-6",
   "prism/local/qwen3.8-flash-next-iq3_s",
+  "maia/qwen4-35b-a3b-gsq-rco-iq3_s",
 ]
 thinking = "high"
 
@@ -57,6 +58,25 @@ low = "low"
 medium = "medium"
 off = "none"
 xhigh = "xhigh"
+
+[providers.maia]                     # test: 10.1.59.128 through an ssh tunnel, since macOS blocks rho from the LAN
+api = "openai-completions"
+api_key_env = "MAIA_GPU_KEY"
+base_url = "http://127.0.0.1:18080/v1"
+
+[[providers.maia.models]]
+context_window = 262144
+id = "qwen4-35b-a3b-gsq-rco-iq3_s"
+input = ["text", "image"]
+max_tokens = 32768
+name = "maia"
+reasoning = true
+
+[providers.maia.models.thinking_level_map]
+high = "high"
+low = "low"
+medium = "medium"
+off = "none"
 
 [mcp.servers.slack]                  # app A0CBB675Z7T in amo-paris; see docs/mcp.md
 url = "https://mcp.slack.com/mcp"
