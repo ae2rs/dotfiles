@@ -179,6 +179,7 @@ skills = [
   "skills/prepare-review",
   "skills/amplitude",
   "skills/kubernetes",
+  "skills/ar-phone-rekey",
 ]
 snippets = ["snippets/monorepo"]
 resources = ["linear", "actions", "sentry", "k8s", "query"]
