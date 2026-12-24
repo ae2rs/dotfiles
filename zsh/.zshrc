@@ -25,3 +25,7 @@ export PATH="/Users/lucas/.kimi-code/bin:$PATH"
 
 # sentry
 fpath=("/Users/lucas/.local/share/zsh/site-functions" $fpath)
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/lucas/.local/bin:$PATH"
