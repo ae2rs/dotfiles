@@ -33,6 +33,7 @@ enabled = [
   "rho-claude/claude-opus-5-6",
   "prism/local/qwen3.8-flash-next-iq3_s",
   "maia/qwen4-35b-a3b-gsq-rco-iq3_s",
+  "antigravity/gemini-4-neon",
 ]
 thinking = "high"
 
