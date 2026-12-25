@@ -87,6 +87,16 @@ alias cr='c --resume'
 
 alias r='rho'
 alias rr='rho --resume'
+# Installs rho from its latest main, then moves what runs here onto it: the server, and
+# `rho machine`, which runs the sessions' commands and which a server restart leaves as it was.
+rup() {
+    (
+        cd ~/perso/rho || return 1
+        [[ $(git branch --show-current) == main ]] || { echo "rup: ~/perso/rho is not on main"; return 1; }
+        git pull --ff-only origin main || return 1
+        RHO_REV=$(git rev-parse --short=12 HEAD) scripts/install.sh --source --no-setup
+    ) && rho server restart && rho machine reload
+}
 
 # --- Work-specific ---
 # Clippy, scoped. Fires the same bazel invocation as tools/clippy.py (so it shares
